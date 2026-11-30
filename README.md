@@ -1,48 +1,50 @@
 # Smart Messaging Application with Secure Authentication
 
-## Overview
-A Python and Flask messaging application with SQL Server-backed data management, REST API endpoints, and security features including AES encryption and session-based authentication.
+A Flask messaging demo with account registration, password hashing, authenticated sessions, a REST API, SQLAlchemy persistence, and AES-256-GCM encryption for message contents.
 
-## Technologies
-Python · Flask · Microsoft SQL Server · REST APIs · AES Encryption
+## Features
+- User registration and login
+- Passwords stored as Werkzeug password hashes (never plaintext)
+- Encrypted message content using AES-GCM authenticated encryption
+- SQLAlchemy database models
+- Inbox and message-sending interface
+- JSON REST endpoints
 
-## Main Components
-- User login validation and session management.
-- Message creation and retrieval workflows.
-- Relational storage for user and message data.
-- REST API endpoints for backend communication.
-- AES encryption for data protected by the implementation.
-
-## Workflow
-1. A user submits authentication details.
-2. The backend validates the login request.
-3. An authenticated session is established.
-4. The user interacts with messaging endpoints.
-5. Message and account data are handled through SQL Server.
-
-## Suggested Repository Layout
-```text
-app/             # Flask application
-routes/          # REST API routes, if separated
-database/        # SQL scripts and data-access layer
-templates/       # HTML templates, if used
-static/          # CSS and client-side assets, if used
-tests/           # Automated tests, if available
-requirements.txt
-README.md
-```
+## Tech stack
+Python, Flask, Flask-SQLAlchemy, SQLite by default, optional Microsoft SQL Server, REST APIs, AES-GCM.
 
 ## Setup
-1. Clone the repository and create a Python virtual environment.
-2. Add the actual dependencies to `requirements.txt`.
-3. Create the SQL Server database and apply your schema.
-4. Configure database settings and the Flask secret using environment variables.
-5. Start the app using the entry point in your source code.
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+```
+Set environment variables before running. PowerShell:
+```powershell
+$env:SECRET_KEY="use-a-long-random-secret"
+$env:MESSAGE_KEY="use-another-long-random-secret"
+python app.py
+```
+macOS/Linux:
+```bash
+export SECRET_KEY="use-a-long-random-secret"
+export MESSAGE_KEY="use-another-long-random-secret"
+python app.py
+```
+Open http://127.0.0.1:5000. Register two users in separate browser sessions to test messaging.
 
-Never commit passwords, database credentials, encryption keys, session secrets, or `.env` files. Use placeholders in `.env.example`.
+## REST API
+- `POST /api/messages` JSON: `{"to":"recipient_username","message":"hello"}`
+- `GET /api/messages` returns the signed-in user's messages
 
-## Security Notes
-Use password hashing for login passwords; reversible encryption is not a substitute. Keep encryption keys outside source control, use HTTPS in deployment, and authorize access to message endpoints.
+## SQL Server
+SQLite is used by default for easy local setup. To use SQL Server, install the appropriate ODBC driver and `pyodbc`, then set `DATABASE_URL` to a SQLAlchemy SQL Server connection URI. Never commit database credentials.
 
-## Testing
-Document authentication, session, API, database, and encryption tests actually performed. Specify the AES mode and key-management approach only if confirmed in your code.
+## Tests
+```bash
+pytest
+```
+
+## Security notes
+This is a learning project, not production-ready end-to-end encryption. The server holds the message key and can decrypt stored messages. Use HTTPS, CSRF protection, rate limiting, secure cookie settings, key rotation, authorization reviews, and a proper secret manager before deployment. The default development secret must be replaced.
